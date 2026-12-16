@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資遣費計算</title>
+<meta name="description" content="輸入到職日、離職日與平均工資，依勞基法舊制、勞退新制試算資遣費，並分攤退職所得免稅金額。免安裝，手機電腦都能用。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="資遣費計算">
+<meta property="og:description" content="依勞基法舊制、勞退新制試算資遣費，並分攤退職所得免稅金額。免安裝，手機電腦都能用。">
+<meta property="og:url" content="https://sky1020719-design.github.io/severance/">
+<meta property="og:image" content="https://sky1020719-design.github.io/severance/thumb.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="台灣資遣費試算工具，輸入到職日、離職日與平均工資，依勞基法舊制與勞退新制計算資遣費。並依所得稅法退職所得定額免稅，分攤出免稅、半數課稅與全數課稅金額。深藍底色，左側輸入、右側即時顯示金額與比例長條。又稱 severance pay calculator、退職所得試算。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@800&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--panel:#131e4a;--line:#2a3878;--ink:#eef1ff;--mute:#a9b2dc;--c1:#4fc1c6;--c2:#f7e463;--c3:#e8452c;--blue:#3b4fd8}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text","PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,5vw,48px)/1.05 "Red Hat Display","PingFang TC","Noto Sans TC",sans-serif;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 12px;color:var(--c1)}
+.sub{color:var(--mute);margin:0}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+section{background:var(--panel);border-radius:14px;padding:18px}
+form section+section{margin-top:16px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+input[type=date],input[type=text],input[type=number]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+input[type=text],input[type=number]{text-align:right}
+input:disabled{opacity:.4}
+input:focus-visible,button:focus-visible{outline:2px solid var(--c2);outline-offset:2px}
+.opt{display:flex;align-items:center;gap:10px;min-height:40px;color:var(--ink);font-size:15px;margin:0;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--c1);flex:none}
+.opt.off{opacity:.4;cursor:default}
+.hint{font-size:13px;color:var(--mute);margin:4px 0 0}
+.six{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:8px}
+.total{background:var(--c2);color:#0b1433;border-radius:14px;padding:18px 20px}
+.total p{margin:0;font-weight:600}
+.total b{display:block;font:800 clamp(36px,6vw,56px)/1.05 "Red Hat Display",sans-serif;margin-top:4px}
+.res>*+*{margin-top:16px}
+.bar{margin-bottom:12px}
+.bar div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.bar span{color:var(--mute)}
+.track{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;margin-top:4px}
+.track i{display:block;height:100%;border-radius:6px}
+.big{font:800 26px/1.1 "Red Hat Display",sans-serif;color:var(--c2)}
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.split p{margin:0;font-size:14px;color:var(--mute)}
+pre{white-space:pre-wrap;font:14px/1.7 "Red Hat Text","PingFang TC","Noto Sans TC",sans-serif;margin:0;color:var(--ink)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.head h2{margin:0}
+button{font:inherit;font-size:15px;font-weight:600;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--c1);color:#0b1433;cursor:pointer}
+.err{background:var(--c3);color:#fff;border-radius:10px;padding:12px 14px;margin:0}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+footer{color:var(--mute);font-size:13px}
+footer p{margin:0 0 4px}
+</style>
+</head>
+<body>
+<header class="band">
+<h1>資遣費計算</h1>
+<p class="sub">依勞基法舊制、勞退新制計算資遣費，並分攤退職所得的免稅金額。輸入資料後會即時更新。</p>
+</header>
+
+<div class="band" style="padding-top:0">
+<main>
+<form id="f" autocomplete="off">
+<section>
+<h2>一、年資</h2>
+<div class="row">
+<div><label for="hire">到職日</label><input type="date" id="hire"></div>
+<div><label for="leave">離職日（最後工作日）</label><input type="date" id="leave"></div>
+</div>
+<label>適用制度</label>
+<label class="opt"><input type="radio" name="sys" id="sysNew" value="new">勞退新制</label>
+<label class="opt" id="optMixed"><input type="radio" name="sys" id="sysMixed" value="mixed">新制＋保留舊制年資（2005/7/1 前）</label>
+<label class="opt" id="optOld"><input type="radio" name="sys" id="sysOld" value="old">全部適用舊制</label>
+</section>
+
+<section>
+<h2>二、平均工資</h2>
+<label class="opt"><input type="radio" name="wm" id="wmDirect" value="direct">直接輸入月平均工資</label>
+<input type="text" inputmode="numeric" id="avg" aria-label="月平均工資">
+<label class="opt" style="margin-top:8px"><input type="radio" name="wm" id="wmSix" value="six"><span id="sixLbl">以前六個月工資計算</span></label>
+<div class="six" id="six"></div>
+</section>
+
+<section>
+<h2>三、退職所得免稅分攤（一次領取）</h2>
+<div class="row">
+<div><label for="ty">給付年度（西元）</label><input type="number" id="ty" min="2005" max="2100" inputmode="numeric"></div>
+<div><label for="t1">每年資免稅額</label><input type="text" inputmode="numeric" id="t1"></div>
+<div><label for="t2">每年資半數課稅上限</label><input type="text" inputmode="numeric" id="t2"></div>
+</div>
+<p class="hint" id="tyNote"></p>
+<div style="margin-top:12px"><label for="other">其他同時一次領取的退職所得（如加發離職金，無則填 0）</label><input type="text" inputmode="numeric" id="other"></div>
+</section>
+<p class="note">頁面一開始的到職日與工資是範例資料，請改成你的資料。輸入內容只存在這台裝置的瀏覽器裡。</p>
+</form>
+
+<div class="res" id="res" aria-live="polite"></div>
+</main>
+</div>
+
+<footer class="band">
+<p>新制：勞工退休金條例第 12 條，每滿 1 年給 1/2 個月平均工資，未滿 1 年依比例計算，最高 6 個月。</p>
+<p>舊制：勞動基準法第 17 條，每滿 1 年給 1 個月平均工資，未滿 1 年依比例計算，未滿 1 個月以 1 個月計。</p>
+<p>免稅分攤：所得稅法第 14 條第 1 項第 9 類。115 年度一次領取每年資 206,000 元以內免稅，超過至 414,000 元部分半數課稅，超過部分全數課稅（財政部 114.11.27 台財稅字第 11404664070 號公告）。</p>
+<p>本結果僅供試算參考，不含預告期間工資、未休特休折算工資（屬薪資所得）。實際金額以主管機關規定及勞資雙方核算為準。</p>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const LIM = {2025: [198000, 398000], 2026: [206000, 414000]};
+const KEY = 'severance-calc-v1';
+const NEW_START = new Date(2005, 6, 1);
+const p2 = n => String(n).padStart(2, '0');
+const pd = s => { const [a, b, c] = s.split('-').map(Number); return new Date(a, b - 1, c); };
+const fd = d => `${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`;
+const iso = d => `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`;
+const dim = (y, m) => new Date(y, m + 1, 0).getDate();
+const addM = (d, n) => { const t = d.getFullYear() * 12 + d.getMonth() + n, y = Math.floor(t / 12), m = t - y * 12; return new Date(y, m, Math.min(d.getDate(), dim(y, m))); };
+const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const days = (a, b) => Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 864e5);
+const money = n => Math.round(n).toLocaleString('zh-TW');
+const num = n => String(+n.toFixed(4));
+const parse = s => { const v = Number(String(s).replace(/[,\s]/g, '')); return s !== '' && isFinite(v) && v >= 0 ? v : null; };
+
+// 計算 [s, e] 含首尾的年、月、日
+function diff(s, e) {
+  const end = addD(e, 1);
+  if (end <= s) return [0, 0, 0];
+  let tm = (end.getFullYear() - s.getFullYear()) * 12 + end.getMonth() - s.getMonth();
+  if (addM(s, tm) > end) tm--;
+  return [Math.floor(tm / 12), tm % 12, days(addM(s, tm), end)];
+}
+const oldBase = ([y, m, d]) => y + (m + (d > 0 ? 1 : 0)) / 12;
+const newRaw = ([y, m, d]) => (y + m / 12 + d / 365) * 0.5;
+const taxYears = ([y, m, d]) => (m === 0 && d === 0) ? y : (m < 6 ? y + 0.5 : y + 1);
+
+const six = $('six');
+six.innerHTML = [1, 2, 3, 4, 5, 6].map(i => `<div><label for="w${i}">第 ${i} 個月</label><input type="text" inputmode="numeric" id="w${i}"></div>`).join('');
+
+const fields = ['hire', 'leave', 'avg', 'ty', 't1', 't2', 'other', 'w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
+const radios = ['sysNew', 'sysMixed', 'sysOld', 'wmDirect', 'wmSix'];
+
+function save() {
+  try {
+    const o = {};
+    fields.forEach(k => o[k] = $(k).value);
+    radios.forEach(k => o[k] = $(k).checked);
+    localStorage.setItem(KEY, JSON.stringify(o));
+  } catch (e) {}
+}
+function load() {
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  const today = new Date();
+  if (!o) {
+    o = {hire: '2000-03-01', leave: iso(today), avg: '45000', ty: String(today.getFullYear()), other: '0', sysMixed: true, wmDirect: true};
+    const l = LIM[today.getFullYear()]; if (l) { o.t1 = l[0]; o.t2 = l[1]; }
+  }
+  fields.forEach(k => { if (o[k] != null) $(k).value = o[k]; });
+  radios.forEach(k => { if (o[k] != null) $(k).checked = o[k]; });
+  if (!$('t1').value) fillLimits();
+}
+function fillLimits() {
+  const y = Number($('ty').value), l = LIM[y];
+  if (l) { $('t1').value = l[0]; $('t2').value = l[1]; }
+}
+function tyNote() {
+  const y = Number($('ty').value);
+  $('tyNote').textContent = y ? `民國 ${y - 1911} 年度` + (LIM[y] ? '，已帶入財政部公告金額。' : '，程式沒有內建這一年的金額，請依財政部當年度公告填入。') : '';
+}
+
+function calc() {
+  const out = $('res');
+  const err = msg => { out.innerHTML = `<p class="err">${msg}</p>`; };
+  if (!$('hire').value || !$('leave').value) return err('請輸入到職日與離職日。');
+  const hire = pd($('hire').value), leave = pd($('leave').value);
+  if (leave < hire) return err('離職日不可早於到職日。');
+
+  // 制度
+  const before = hire < NEW_START;
+  ['optMixed', 'optOld'].forEach(id => $(id).classList.toggle('off', !before));
+  $('sysMixed').disabled = $('sysOld').disabled = !before;
+  if (!before) $('sysNew').checked = true;
+  else if (!$('sysMixed').checked && !$('sysOld').checked && !$('sysNew').checked) $('sysMixed').checked = true;
+  const sys = $('sysOld').checked ? 'old' : $('sysMixed').checked ? 'mixed' : 'new';
+
+  // 平均工資
+  const from = addM(addD(leave, 1), -6);
+  $('sixLbl').textContent = `以前六個月工資計算（${fd(from)}～${fd(leave)}）`;
+  const direct = !$('wmSix').checked;
+  $('avg').disabled = !direct;
+  for (let i = 1; i <= 6; i++) $('w' + i).disabled = direct;
+  const lines = [];
+  let avg;
+  if (direct) {
+    avg = parse($('avg').value);
+    if (!avg) return err('請輸入月平均工資。');
+    lines.push(`月平均工資：${money(avg)} 元（直接輸入）`);
+  } else {
+    let sum = 0;
+    for (let i = 1; i <= 6; i++) { const v = parse($('w' + i).value); if (v === null) return err('請完整輸入六個月的工資。'); sum += v; }
+    const n = days(from, addD(leave, 1));
+    avg = Math.round(sum / n * 30);
+    if (!avg) return err('六個月工資合計不可為 0。');
+    lines.push(`前六個月工資總額 ${money(sum)} 元 ÷ 總日數 ${n} 天 × 30 ＝ 月平均工資 ${money(avg)} 元`);
+  }
+
+  const all = diff(hire, leave);
+  lines.push(`總年資：${fd(hire)} ～ ${fd(leave)}，共 ${all[0]} 年 ${all[1]} 個月 ${all[2]} 天`, '');
+
+  let ob = 0, nb = 0, capped = false, oSpan = null, nSpan = null;
+  const nbOf = t => { const r = newRaw(t); capped = r > 6; return Math.min(6, r); };
+  if (sys === 'old') {
+    ob = oldBase(all); oSpan = all;
+    lines.push('【舊制】勞基法第 17 條', `  基數 ＝ ${all[0]} ＋ ${all[1] + (all[2] > 0 ? 1 : 0)}/12 ＝ ${num(ob)} 個月`);
+  } else if (sys === 'mixed') {
+    const oEnd = leave < addD(NEW_START, -1) ? leave : addD(NEW_START, -1);
+    oSpan = diff(hire, oEnd); ob = oldBase(oSpan);
+    lines.push(`【舊制年資】${fd(hire)} ～ ${fd(oEnd)}：${oSpan[0]} 年 ${oSpan[1]} 個月 ${oSpan[2]} 天`,
+      `  基數 ＝ ${oSpan[0]} ＋ ${oSpan[1] + (oSpan[2] > 0 ? 1 : 0)}/12 ＝ ${num(ob)} 個月（勞基法第 17 條）`);
+    if (leave >= NEW_START) {
+      nSpan = diff(NEW_START, leave); nb = nbOf(nSpan);
+      lines.push(`【新制年資】${fd(NEW_START)} ～ ${fd(leave)}：${nSpan[0]} 年 ${nSpan[1]} 個月 ${nSpan[2]} 天`,
+        `  基數 ＝ (${nSpan[0]} ＋ ${nSpan[1]}/12 ＋ ${nSpan[2]}/365) × 0.5 ＝ ${num(newRaw(nSpan))}` + (capped ? ' → 上限 6 個月' : ' 個月'));
+    }
+  } else {
+    nSpan = all; nb = nbOf(all);
+    lines.push('【新制】勞退條例第 12 條', `  基數 ＝ (${all[0]} ＋ ${all[1]}/12 ＋ ${all[2]}/365) × 0.5 ＝ ${num(newRaw(all))}` + (capped ? ' → 上限 6 個月' : ' 個月'));
+  }
+  const op = Math.round(avg * ob), np = Math.round(avg * nb), sev = op + np;
+  lines.push('');
+  if (ob > 0) lines.push(`舊制資遣費：${money(avg)} × ${num(ob)} ＝ ${money(op)} 元`);
+  if (nb > 0) lines.push(`新制資遣費：${money(avg)} × ${num(nb)} ＝ ${money(np)} 元`);
+  lines.push(`◎ 資遣費合計：${money(sev)} 元（基數合計 ${num(ob + nb)} 個月）`);
+
+  // 免稅分攤
+  const t1 = parse($('t1').value), t2 = parse($('t2').value), other = parse($('other').value || '0');
+  if (t1 === null || t2 === null || t2 < t1) return err('請輸入正確的每年資免稅額與半數課稅上限（上限需大於或等於免稅額）。');
+  if (other === null) return err('其他退職所得請輸入數字，沒有就填 0。');
+  const total = sev + other, ty = taxYears(all), A = ty * t1, B = ty * t2;
+  const ex = Math.min(total, A), half = Math.max(0, Math.min(total, B) - A), full = Math.max(0, total - B);
+  const halfTax = Math.round(half / 2), taxable = halfTax + full;
+  const year = Number($('ty').value);
+  lines.push('', `【退職所得免稅分攤】${year} 年度（民國 ${year - 1911} 年度）一次領取`,
+    `  退職服務年資：${all[0]} 年 ${all[1]} 個月 ${all[2]} 天 → 以 ${ty} 年計`,
+    other > 0 ? `  一次領取總額：資遣費 ${money(sev)} ＋ 其他退職所得 ${money(other)} ＝ ${money(total)} 元` : `  一次領取總額：${money(total)} 元`,
+    `  免稅門檻：${money(t1)} × ${ty} ＝ ${money(A)} 元；半數課稅上限：${money(t2)} × ${ty} ＝ ${money(B)} 元`,
+    `  ① 免稅部分：${money(ex)} 元`,
+    `  ② 半數課稅部分：${money(half)} 元 → 計入所得 ${money(halfTax)} 元`,
+    `  ③ 全數課稅部分：${money(full)} 元 → 計入所得 ${money(full)} 元`,
+    `  ◎ 應稅退職所得額：${money(taxable)} 元；免稅（不計入所得）：${money(total - taxable)} 元`);
+  const items = [['舊制資遣費', op], ['新制資遣費', np], ['其他退職所得', other]].filter(x => x[1] > 0);
+  let alloc = '';
+  if (items.length > 1 && total > 0) {
+    lines.push('  各項給付依金額比例分攤：');
+    let rest = taxable;
+    alloc = items.map(([n, a], i) => {
+      const tx = i === items.length - 1 ? rest : Math.round(taxable * a / total);
+      rest -= tx;
+      lines.push(`    ${n}：${money(a)} 元 → 應稅 ${money(tx)} 元、免稅 ${money(a - tx)} 元`);
+      return `<div class="bar"><div><b>${n} ${money(a)} 元</b><span>應稅 ${money(tx)}・免稅 ${money(a - tx)}</span></div><div class="track"><i style="width:${a ? (a - tx) / a * 100 : 0}%;background:var(--c1)"></i></div></div>`;
+    }).join('');
+  }
+
+  const pct = v => total ? v / total * 100 : 0;
+  const bars = [['免稅', ex, '不計入所得', 'var(--c1)'], ['半數課稅', half, `計入所得 ${money(halfTax)} 元`, 'var(--c2)'], ['全數課稅', full, `計入所得 ${money(full)} 元`, 'var(--c3)']]
+    .map(([n, v, s, c]) => `<div class="bar"><div><b>${n} ${money(v)} 元</b><span>${s}</span></div><div class="track"><i style="width:${pct(v)}%;background:${c}"></i></div></div>`).join('');
+  const spanTxt = s => s ? `${s[0]} 年 ${s[1]} 個月 ${s[2]} 天` : '';
+
+  out.innerHTML = `
+<div class="total"><p>資遣費合計</p><b>NT$ ${money(sev)}</b><p>月平均工資 ${money(avg)} 元 × 基數 ${num(ob + nb)} 個月</p></div>
+<section><h2>資遣費組成</h2><div class="split">
+${ob > 0 ? `<div><p>舊制（${spanTxt(oSpan)}）</p><div class="big">${money(op)}</div><p>${num(ob)} 個月</p></div>` : ''}
+${nb > 0 ? `<div><p>新制（${spanTxt(nSpan)}）</p><div class="big">${money(np)}</div><p>${num(nb)} 個月${capped ? '，已達上限' : ''}</p></div>` : ''}
+</div></section>
+<section><h2>免稅分攤：總額 ${money(total)} 元，年資以 ${ty} 年計</h2>${bars}
+<p class="hint">應稅退職所得額 <b style="color:var(--c2)">${money(taxable)} 元</b>，其餘 ${money(total - taxable)} 元免稅。</p>
+${alloc ? `<h2 style="margin-top:16px">各項給付分攤（青色為免稅比例）</h2>${alloc}` : ''}</section>
+<section><div class="head"><h2>計算明細</h2><button type="button" id="copy">複製明細</button></div><pre id="detail"></pre></section>`;
+  $('detail').textContent = lines.join('\n');
+  $('copy').onclick = () => {
+    const b = $('copy');
+    navigator.clipboard.writeText(lines.join('\n')).then(() => b.textContent = '已複製', () => b.textContent = '請長按明細手動複製');
+    setTimeout(() => b.textContent = '複製明細', 2000);
+  };
+}
+
+load();
+tyNote();
+$('f').addEventListener('input', e => {
+  if (e.target.id === 'leave' && $('leave').value) { $('ty').value = pd($('leave').value).getFullYear(); fillLimits(); }
+  if (e.target.id === 'ty') fillLimits();
+  tyNote(); calc(); save();
+});
+$('f').addEventListener('submit', e => e.preventDefault());
+calc();
+}
+</script>
+</body>
+</html>
